@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Muster · Übergänge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;family=Homemade+Apple&amp;family=Archivo+Narrow:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1E1D1B}a:hover{color:#000000}
+body *:not([style*="Archivo Narrow"]):not([style*="Archivo Narrow"] *):not([style*="Homemade Apple"]):not([style*="Homemade Apple"] *){font-family:'Special Elite','Courier Prime','Courier New',monospace !important;}
+body :is(span,p,a,button,h1,h2,h3,label,li,div,dt,dd,figcaption,sup):not(:has(:not(br))):not([style*="Homemade Apple"]){filter:url(#typeInk);}
+[style*="Homemade Apple"]{filter:none !important;-webkit-text-stroke:0.25px #EFEADF !important;letter-spacing:0.01em}
+[style*="Archivo Narrow"],[style*="Archivo Narrow"] *{font-family:'Archivo Narrow','Arial Narrow',sans-serif !important;font-weight:500 !important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #6F6E6B; color: #1E1D1B">
+
+  <section aria-label="Fotos ordnen" style="position: absolute; inset: 0; background: #ABA56F; transform: translateX({{ aX }}px) scale({{ aS }}); filter: brightness({{ aB }}); transition: transform 0.55s cubic-bezier(.3,.7,.2,1), filter 0.55s">
+    <span aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: url(/_blob/ea69cb6f7d20a415fc1e0766598c6afd) center / cover; mix-blend-mode: multiply"></span>
+    <div style="position: absolute; top: 26px; left: 22px; right: 22px; display: flex; justify-content: space-between; font-size: 12px"><span>← Kamera</span><span>05 / 10 Fotos</span></div>
+    <div style="position: absolute; top: 76px; left: 22px; font-family: 'Archivo Narrow', 'Arial Narrow', sans-serif; font-weight: 500; font-size: 30px; line-height: 1">FOTOS ORDNEN</div>
+    <p style="position: absolute; top: 116px; left: 22px; right: 22px; margin: 0; font-size: 12px">Tipp aufs erste Foto, um den Übergang zum Editor zu sehen.</p>
+    <div style="position: absolute; top: 150px; left: 22px; right: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+      <button onClick="{{ zoomIn }}" aria-label="Foto 01 bearbeiten" style="all: unset; cursor: pointer; background: #F2EFE6; padding: 4px; box-shadow: 0 2px 3px rgba(30,28,15,0.35); visibility: {{ thumbVis }}"><img src="/_blob/bc04d78b1970910d45953eb7ebcbeb82" alt="" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block"></button>
+      <span style="background: #F2EFE6; padding: 4px; box-shadow: 0 2px 3px rgba(30,28,15,0.35)"><img src="/_blob/803a05f2803d6feb26ce9693dfb7b2de" alt="" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block"></span>
+      <span style="background: #F2EFE6; padding: 4px; box-shadow: 0 2px 3px rgba(30,28,15,0.35)"><img src="/_blob/d6674c0ce25d952aa0fca31ce5772008" alt="" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block"></span>
+    </div>
+    <button onClick="{{ next }}" style="position: absolute; left: 22px; right: 22px; bottom: 30px; height: 54px; border: none; background: #1E1D1B; color: #EFEADF; font-size: 13px; letter-spacing: 0.12em; cursor: pointer">WEITER ZUR KI-ANALYSE →</button>
+  </section>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #E6E5E1; opacity: {{ dimOp }}; pointer-events: none; transition: opacity 0.4s"></div>
+  <img src="/_blob/bc04d78b1970910d45953eb7ebcbeb82" alt="Foto 01 im Editor" style="position: absolute; top: {{ zT }}px; left: {{ zL }}px; width: {{ zW }}px; height: {{ zH }}px; object-fit: cover; box-shadow: 0 {{ zSh }}px {{ zSh2 }}px rgba(0,0,0,0.3); opacity: {{ zOp }}; pointer-events: none; transition: top 0.45s cubic-bezier(.3,.7,.2,1), left 0.45s cubic-bezier(.3,.7,.2,1), width 0.45s cubic-bezier(.3,.7,.2,1), height 0.45s cubic-bezier(.3,.7,.2,1), box-shadow 0.45s, opacity 0.2s">
+  <sc-if value="{{ zoomed }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ zoomOut }}" style="position: absolute; left: 22px; right: 22px; bottom: 30px; height: 54px; border: none; background: #1E1D1B; color: #EFEADF; font-size: 13px; letter-spacing: 0.12em; cursor: pointer">FERTIG →</button>
+  </sc-if>
+
+  <section aria-label="Prüfbericht" style="position: absolute; inset: 0; background: #EFEADF; transform: translateX({{ bX }}px); box-shadow: -10px 0 24px rgba(0,0,0,0.28); transition: transform 0.55s cubic-bezier(.3,.7,.2,1)">
+    <span aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: url(/_blob/ea69cb6f7d20a415fc1e0766598c6afd) center / cover; mix-blend-mode: multiply"></span>
+    <div style="position: absolute; top: 26px; left: 22px; right: 22px; display: flex; justify-content: space-between; font-size: 12px"><button onClick="{{ back }}" style="all: unset; cursor: pointer; padding: 12px 0; margin-top: -12px">← Fotos</button><span>KI-Analyse</span></div>
+    <div style="position: absolute; top: 76px; left: 22px; font-family: 'Archivo Narrow', 'Arial Narrow', sans-serif; font-weight: 500; font-size: 32px; line-height: 1">PRÜFBERICHT</div>
+    <p style="position: absolute; top: 120px; left: 22px; right: 22px; margin: 0; font-size: 12px; line-height: 1.5">Das neue Blatt hat sich von rechts über den Stapel gelegt. Tipp auf „← Fotos“, um es wieder wegzuziehen.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { page: 0, zoom: false }; }
+  renderVals() {
+    const p = this.state.page, z = this.state.zoom;
+    return {
+      aX: p === 1 ? -40 : 0, aS: p === 1 ? 0.97 : 1, aB: p === 1 ? 0.85 : 1,
+      bX: p === 1 ? 0 : 430,
+      zoomed: z, dimOp: z ? 1 : 0,
+      zT: z ? 80 : 154, zL: z ? 22 : 26, zW: z ? 346 : 99, zH: z ? 520 : 132,
+      zSh: z ? 14 : 0, zSh2: z ? 30 : 0, zOp: z ? 1 : 0, thumbVis: z ? 'hidden' : 'visible',
+      next: () => this.setState({ page: 1, zoom: false }),
+      back: () => this.setState({ page: 0 }),
+      zoomIn: () => this.setState({ zoom: true }),
+      zoomOut: () => this.setState({ zoom: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schrift-Kit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;family=Homemade+Apple&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tw{filter:url(#typeInk)}
+</style>
+<style>
+[style*="Homemade Apple"]{filter:none !important;-webkit-text-stroke:0.25px #ECE8E0 !important;letter-spacing:0.01em}
+[style*="Archivo Narrow"],[style*="Archivo Narrow"] *{font-family:'Archivo Narrow','Arial Narrow',sans-serif !important;font-weight:500 !important}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500&amp;display=swap" rel="stylesheet">
+</helmet>
+<div style="width: 900px; height: 2080px; box-sizing: border-box; position: relative; overflow: hidden; background: {{paper}}; color: #1E1D1B; font-family: 'Special Elite', 'Courier Prime', monospace; padding: 56px 64px">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+    <filter id="typeInk" x="-4%" y="-20%" width="108%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="t"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="t" scale="0.9" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"></feTurbulence><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 4.3" result="m"></feColorMatrix><feComposite in="d" in2="m" operator="in"></feComposite></filter>
+    <filter id="pencilK" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="5" result="w"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="11" result="g"></feTurbulence><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.9" result="m"></feColorMatrix><feComposite in="d" in2="m" operator="in"></feComposite></filter>
+    <filter id="stampK" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="3" result="d"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="4" result="s"></feTurbulence><feColorMatrix in="s" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 0 0 5.6" result="m"></feColorMatrix><feComposite in="d" in2="m" operator="in"></feComposite></filter>
+    <filter id="paperWeave"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="1" result="g"></feTurbulence><feColorMatrix in="g" values="0 0 0 0 0.42  0 0 0 0 0.4  0 0 0 0 0.37  0 0 0 0.16 0" result="grain"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="3" result="b"></feTurbulence><feColorMatrix in="b" values="0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.42  -1.4 0 0 0 0.75" result="blot"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.6 0.012" numOctaves="2" seed="21" result="sc"></feTurbulence><feColorMatrix in="sc" values="0 0 0 0 0.35  0 0 0 0 0.33  0 0 0 0 0.3  -20 0 0 0 6.4" result="scratch"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="1" seed="14" result="s"></feTurbulence><feColorMatrix in="s" values="0 0 0 0 0.2  0 0 0 0 0.19  0 0 0 0 0.17  -18 0 0 0 4.4" result="specks"></feColorMatrix><feMerge><feMergeNode in="blot"></feMergeNode><feMergeNode in="grain"></feMergeNode><feMergeNode in="scratch"></feMergeNode><feMergeNode in="specks"></feMergeNode></feMerge></filter>
+    <filter id="edgeGrime"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="8" result="e"></feTurbulence><feColorMatrix in="e" values="0 0 0 0 0.3  0 0 0 0 0.28  0 0 0 0 0.26  -3 0 0 0 1.75"></feColorMatrix></filter>
+    <filter id="paperFiberK_old"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.32" numOctaves="3" seed="6" result="f"></feTurbulence><feColorMatrix in="f" values="0 0 0 0 0.42  0 0 0 0 0.39  0 0 0 0 0.33  0 0 0 0.16 0" result="fib"></feColorMatrix><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="1" result="g"></feTurbulence><feColorMatrix in="g" values="0 0 0 0 0.4  0 0 0 0 0.37  0 0 0 0 0.32  0 0 0 0.2 0" result="grain"></feColorMatrix><feMerge><feMergeNode in="fib"></feMergeNode><feMergeNode in="grain"></feMergeNode></feMerge></filter>
+  </svg>
+  <span aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: url(/_blob/ea69cb6f7d20a415fc1e0766598c6afd) center / cover; mix-blend-mode: multiply"></span>
+  <div style="position: relative">
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid #1E1D1B; box-shadow: 0 4px 0 -3px #1E1D1B">
+      <div>
+        <div class="tw" style="font-size: 34px; letter-spacing: 0.04em">SCHRIFT-KIT</div>
+        <div class="tw" style="font-size: 13px; margin-top: 6px; color: #24221F">Vinted Studio · Schreibmaschine für alles, Druck-Akzent für Pergament, Handschrift für Notizen</div>
+      </div>
+      <span style="font-family: 'Homemade Apple', cursive; font-size: 18px; color: {{pencil}}; filter: url(#pencilK); transform: rotate(-3deg)">Version 1</span>
+    </header>
+
+    <section aria-label="Die drei Schriften" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px">
+      <div style="border: 1px solid #1E1D1B; padding: 20px 22px">
+        <div class="tw" style="font-size: 10px; letter-spacing: 0.08em; color: #45413D">SCHRIFT A · ALLES GEDRUCKTE</div>
+        <div class="tw" style="font-size: 64px; line-height: 1.1; margin-top: 8px">Aa</div>
+        <div class="tw" style="font-size: 18px; margin-top: 4px">Special Elite</div>
+        <div class="tw" style="font-size: 13px; line-height: 1.6; margin-top: 10px; color: #24221F">ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ<br>abcdefghijklmnopqrstuvwxyz äöüß<br>0123456789 € · – → # @</div>
+        <div class="tw" style="font-size: 11px; line-height: 1.5; margin-top: 12px; color: #45413D">Nur eine Stärke. Statt „fett“ hervorheben mit Größe, GROSSBUCHSTABEN oder Linien.</div>
+      </div>
+      <div style="border: 1px solid #1E1D1B; padding: 20px 22px">
+        <div class="tw" style="font-size: 10px; letter-spacing: 0.08em; color: #45413D">SCHRIFT B · HANDSCHRIFT (BLEISTIFT)</div>
+        <div style="font-family: 'Homemade Apple', cursive; font-size: 52px; line-height: 1.1; margin-top: 8px; color: {{pencil}}; filter: url(#pencilK)">Aa</div>
+        <div class="tw" style="font-size: 18px; margin-top: 4px">Nothing You Could Do</div>
+        <div style="font-family: 'Homemade Apple', cursive; font-size: 13px; line-height: 1.6; margin-top: 10px; color: {{pencil}}; filter: url(#pencilK)">ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ<br>abcdefghijklmnopqrstuvwxyz äöüß<br>0123456789 € ← → ✓</div>
+        <div class="tw" style="font-size: 11px; line-height: 1.5; margin-top: 12px; color: #45413D">Immer graphitgrau, leicht schräg. Sparsam einsetzen: höchstens 3 Notizen pro Seite.</div>
+      </div>
+      <div style="border: 1px solid #1E1D1B; padding: 20px 22px">
+        <div class="tw" style="font-size: 10px; letter-spacing: 0.08em; color: #45413D">SCHRIFT C · DRUCK-AKZENT</div>
+        <div style="font-family: 'Archivo Narrow', sans-serif; font-weight: 500; font-size: 64px; line-height: 1.1; margin-top: 8px">Aa</div>
+        <div class="tw" style="font-size: 18px; margin-top: 4px">Archivo Narrow · Mittel</div>
+        <div style="font-family: 'Archivo Narrow', sans-serif; font-weight: 500; font-size: 15px; line-height: 1.6; margin-top: 10px; color: #24221F">ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ<br>abcdefghijklmnopqrstuvwxyz äöüß<br>0123456789 € · – →</div>
+        <div class="tw" style="font-size: 11px; line-height: 1.5; margin-top: 12px; color: #45413D">Für gedruckte Akzente, z. B. die Schrift auf dem Pergament. Immer Stärke „Mittel“.</div>
+      </div>
+    </section>
+
+    <section aria-label="Textstile" style="margin-top: 40px">
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid #1E1D1B">
+        <span class="tw" style="font-size: 10px; letter-spacing: 0.08em">NR.</span><span class="tw" style="font-size: 10px; letter-spacing: 0.08em">STIL</span><span class="tw" style="font-size: 10px; letter-spacing: 0.08em">BEISPIEL</span><span class="tw" style="font-size: 10px; letter-spacing: 0.08em">EINSTELLUNG · WOFÜR</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">01</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Seitentitel</span>
+        <div style="min-width: 0"><span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; color: #1E1D1B; font-size: 24px; letter-spacing: 0.04em; text-transform: uppercase">FOTOS ORDNEN</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 24 px · Abstand 0,04 · GROSS<br><span style="color: #45413D">Kopf jeder Seite: PRÜFBERICHT, INSERAT, VS 000007</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">02</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Label</span>
+        <div style="min-width: 0"><span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; color: #1E1D1B; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase">MARKE</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 10 px · Abstand 0,08 · GROSS<br><span style="color: #45413D">Beschriftung in Tabellen und Formularen</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">03</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Text</span>
+        <div style="min-width: 0"><span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; color: #1E1D1B; font-size: 14px; letter-spacing: 0">Burberry Langarmshirt in Schwarz</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 14 px · normal<br><span style="color: #45413D">Einträge, Werte, Beschreibung</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">04</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Hinweis</span>
+        <div style="min-width: 0"><span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; color: #1E1D1B; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase">DATEN BLEIBEN AUF DEINEM HANDY</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 9 px · Abstand 0,1 · GROSS<br><span style="color: #45413D">kleine Fußzeilen, Legenden, Status</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">05</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Button</span>
+        <div style="min-width: 0"><span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; color: #1E1D1B; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">NEUES INSERAT →</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 13 px · Abstand 0,14 · GROSS · hell auf Schwarz<br><span style="color: #45413D">alle Haupt-Buttons</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">06</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Zahl / Preis</span>
+        <div style="min-width: 0"><span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; color: #1E1D1B; font-size: 40px; letter-spacing: -0.02em">45 €</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 40 px · eng<br><span style="color: #45413D">Preis auf dem Preisschild, große Nummern</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">07</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Notiz</span>
+        <div style="min-width: 0"><span style="position: relative; display: inline-block; font-family: 'Homemade Apple', cursive; color: {{pencil}}; filter: url(#pencilK); font-size: 14px; transform: rotate(-1.5deg)">kaum getragen · KI-Vorschlag 45 €</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Bleistift · 16–18 px · leicht schräg (−1 bis −3°)<br><span style="color: #45413D">Notizen, Tipps, Beschriftungen an Fotos</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">08</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Notiz groß</span>
+        <div style="min-width: 0"><span style="position: relative; display: inline-block; font-family: 'Homemade Apple', cursive; color: {{pencil}}; filter: url(#pencilK); font-size: 28px; transform: rotate(-2deg)">Hallo!</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Bleistift · 30–40 px · schräg<br><span style="color: #45413D">Begrüßung, ein Wort zum Hervorheben</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">09</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Kringel</span>
+        <div style="min-width: 0"><span style="position: relative; display: inline-block; font-family: 'Homemade Apple', cursive; color: {{pencil}}; filter: url(#pencilK); font-size: 13px">sehr gut<svg aria-hidden="true" viewBox="0 0 100 36" style="position: absolute; left: -12px; top: -6px; width: 104px; height: 38px; overflow: visible" fill="none" stroke="{{pencil}}" stroke-width="1.3" stroke-linecap="round"><path d="M78 6 C 104 12, 100 32, 52 33 C 6 34, -6 18, 12 9 C 26 1, 68 0, 92 10"></path></svg></span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Bleistift · Text + gezeichneter Kreis<br><span style="color: #45413D">Auswahl markieren (Zustand, Textstil)</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 150px 1fr 230px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid #8F897F">
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; color: #45413D">10</span>
+        <span class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 14px">Stempel</span>
+        <div style="min-width: 0"><span class="tw" style="display: inline-block; padding: 4px 12px; border: 2.5px solid {{stamp}}; border-radius: 6px; color: {{stamp}}; font-family: 'Special Elite', 'Courier Prime', monospace; filter: url(#stampK); font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-8deg)">GEPRÜFT</span></div>
+        <div class="tw" style="font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 11px; line-height: 1.5; color: #24221F">Schreibmaschine · 13–26 px · Stempelrot · Rahmen · schräg<br><span style="color: #45413D">Status: ENTWURF, IN PRÜFUNG, GEPRÜFT</span></div>
+      </div>
+    </section>
+
+    <section aria-label="Farben der Schrift" style="margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+      <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; background: #1E1D1B"></span><span class="tw" style="font-size: 12px; line-height: 1.5">Farbband Schwarz<br><span style="color: #45413D">#1E1D1B · gedruckt</span></span></div>
+      <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; background: {{pencil}}"></span><span class="tw" style="font-size: 12px; line-height: 1.5">Bleistift Graphit<br><span style="color: #45413D">#3E3C39 · Handschrift</span></span></div>
+      <div style="display: flex; gap: 12px; align-items: center"><span style="width: 44px; height: 44px; background: {{stamp}}"></span><span class="tw" style="font-size: 12px; line-height: 1.5">Stempelrot<br><span style="color: #45413D">#B3241B · nur Stempel</span></span></div>
+    </section>
+
+    <section aria-label="Regeln" style="margin-top: 36px; border-top: 1px solid #1E1D1B; padding-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+      <div class="tw" style="font-size: 13px; line-height: 1.7"><span style="font-size: 10px; letter-spacing: 0.08em; color: #45413D">SO</span><br>Pro Seite ein Seitentitel<br>Labels immer GROSS + klein<br>Buttons immer GROSS mit Abstand<br>Bleistift nur für persönliche Notizen</div>
+      <div class="tw" style="font-size: 13px; line-height: 1.7"><span style="font-size: 10px; letter-spacing: 0.08em; color: #45413D">NICHT SO</span><br>keine vierte Schrift dazu<br>kein „fett“ (gibt es nicht)<br>Bleistift nicht für Buttons oder Preise<br>Stempelrot nicht für normalen Text</div>
+    </section>
+
+    <section aria-label="Design-Bibel" style="margin-top: 36px; border-top: 1px solid #1E1D1B; padding-top: 16px">
+      <div style="font-family: 'Archivo Narrow', sans-serif; font-weight: 500; font-size: 26px">DESIGN-BIBEL</div>
+      <div class="tw" style="font-size: 12px; color: #45413D; margin: 4px 0 6px">gilt für alle Seiten der App</div>
+      <div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Ränder</span><span class="tw" style="font-size: 13px; color: #24221F">links und rechts immer 22 px</span></div><div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Kopfzeile</span><span class="tw" style="font-size: 13px; color: #24221F">oben · links „← Ziel“, rechts Info · Schreibmaschine 12 px</span></div><div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Mindestgröße</span><span class="tw" style="font-size: 13px; color: #24221F">kein Text unter 11 px (nur winzige Deko darf kleiner)</span></div><div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Haupt-Button</span><span class="tw" style="font-size: 13px; color: #24221F">schwarz · 54 px hoch · 30 px vom unteren Rand</span></div><div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Drei Ebenen</span><span class="tw" style="font-size: 13px; color: #24221F">Archivo Narrow: Seitentitel, Artikelname, Preis · Schreibmaschine: alles andere · Handschrift: Notizen</span></div><div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Handschrift</span><span class="tw" style="font-size: 13px; color: #24221F">nie in GROSSBUCHSTABEN · höchstens 3 Notizen pro Seite</span></div><div style="display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid #8F897F"><span class="tw" style="font-size: 13px">Textur</span><span class="tw" style="font-size: 13px; color: #24221F">echtes Papierfoto (T1) auf jeder Seite, Grundfarbe bleibt</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"paper":{"editor":"color","default":"#ECE8E0","options":["#ECE8E0","#EFEADF","#E6E1D7","#F3EFE6"]},"pencil":{"editor":"color","default":"#3E3C39","options":["#3E3C39","#2E2C2A","#4A4744","#1E1D1B"]},"stamp":{"editor":"color","default":"#B3241B","options":["#B3241B","#1E1D1B","#2E5E3E","#1B2660"]},"$preview":{"width":900,"height":2080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { paper: this.props.paper ?? '#ECE8E0', pencil: this.props.pencil ?? '#3E3C39', stamp: this.props.stamp ?? '#B3241B' };
+  }
+}
+</script>
+</body>
+</html>
