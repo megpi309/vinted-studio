@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bausteine – Testseite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Homemade+Apple&family=Archivo+Narrow:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bausteine.css">
+<script src="filter.js"></script>
+<style>
+  /* nur Testseiten-Layout, Abstände in Vielfachen der Tokens */
+  body { margin: 0; background: var(--vs-desk); }
+  main { max-width: 390px; min-height: 100vh; margin: 0 auto; padding-top: var(--vs-margin); padding-bottom: calc(var(--vs-button-height) + var(--vs-button-bottom) * 2); box-sizing: border-box; }
+  .row { position: relative; padding: var(--vs-margin) 0; }
+  .row > .vs-label { display: block; margin-bottom: 12px; color: var(--vs-grey-1); }
+  .row > .vs-ink-line { position: absolute; left: 0; right: 0; bottom: 0; }
+  .box { position: relative; padding: 16px; }
+</style>
+</head>
+<body>
+<main class="vs-page">
+  <header class="row">
+    <span class="vs-hint">← Zurück</span>
+    <h1 class="vs-title">Bausteine</h1>
+    <p class="vs-text">Testseite für T01 – alle Bausteine wie im Schrift-Kit.</p>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </header>
+
+  <section class="row" aria-label="Seitentitel">
+    <span class="vs-label">01 · Seitentitel</span>
+    <h2 class="vs-title">Fotos ordnen</h2>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </section>
+
+  <section class="row" aria-label="Label und Text">
+    <span class="vs-label">02 · Label, Text, Hinweis</span>
+    <div class="vs-label">Marke</div>
+    <div class="vs-text">Burberry Langarmshirt in Schwarz</div>
+    <div class="vs-hint">Daten bleiben auf deinem Handy</div>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </section>
+
+  <section class="row" aria-label="Preis">
+    <span class="vs-label">03 · Preis</span>
+    <div class="vs-price">45 €</div>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </section>
+
+  <section class="row" aria-label="Tinten-Linie">
+    <span class="vs-label">04 · Tinten-Linie &amp; Kasten</span>
+    <div class="box">
+      <span class="vs-ink-box" aria-hidden="true"></span>
+      <span class="vs-text">Inhalt im Tinten-Kasten</span>
+    </div>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </section>
+
+  <section class="row" aria-label="Kleiner Knopf">
+    <span class="vs-label">05 · Kleiner Knopf</span>
+    <button type="button" class="vs-small-button">Kopieren</button>
+    <button type="button" class="vs-small-button">Ändern</button>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </section>
+
+  <section class="row" aria-label="Stempel">
+    <span class="vs-label">06 · Stempel</span>
+    <span class="vs-stamp">Geprüft</span>
+    <span class="vs-ink-line" aria-hidden="true"></span>
+  </section>
+
+  <section class="row" aria-label="Bleistift-Notiz">
+    <span class="vs-label">07 · Bleistift-Notiz</span>
+    <span class="vs-note">kaum getragen · KI-Vorschlag 45 €</span><br>
+    <span class="vs-note vs-note--big">Hallo!</span>
+  </section>
+
+  <button type="button" class="vs-button vs-button--fixed">Neues Inserat →</button>
+</main>
+</body>
+</html>

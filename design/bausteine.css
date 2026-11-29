@@ -1,0 +1,166 @@
+/* bausteine.css – kleine Bausteine. Nutzt ausschließlich Variablen aus tokens.css.
+   Filter (#typeInk, #inkLineT, #inkStamp, #pencilK) kommen aus design/filter.js. */
+
+/* Seite mit Papier-Grundfarbe + Papier-Textur als Ebene (multiply, unter dem Inhalt) */
+.vs-page {
+  position: relative;
+  isolation: isolate;
+  background: var(--vs-paper);
+  color: var(--vs-ink);
+  font-family: var(--vs-font-type);
+  font-size: var(--vs-size-text);
+  padding-left: var(--vs-margin);
+  padding-right: var(--vs-margin);
+}
+.vs-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--vs-paper-texture) center / cover;
+  mix-blend-mode: multiply;
+  z-index: -1;
+}
+
+/* Schreibmaschinen-Farbband */
+.vs-type { font-family: var(--vs-font-type); filter: url(#typeInk); }
+
+/* Seitentitel (Druck-Akzent) */
+.vs-title {
+  margin: 0;
+  font-family: var(--vs-font-print);
+  font-weight: var(--vs-font-print-weight);
+  font-size: var(--vs-size-title);
+  line-height: 1.1;
+  color: var(--vs-ink);
+}
+
+/* Label */
+.vs-label {
+  font-family: var(--vs-font-type);
+  font-size: var(--vs-size-label);
+  letter-spacing: var(--vs-track-label);
+  text-transform: uppercase;
+  color: var(--vs-ink);
+  filter: url(#typeInk);
+}
+
+/* Text & Hinweis */
+.vs-text { font-family: var(--vs-font-type); font-size: var(--vs-size-text); color: var(--vs-ink); filter: url(#typeInk); }
+.vs-hint { font-family: var(--vs-font-type); font-size: var(--vs-size-hint); color: var(--vs-grey-1); filter: url(#typeInk); }
+
+/* Preis (Druck-Akzent) */
+.vs-price {
+  font-family: var(--vs-font-print);
+  font-weight: var(--vs-font-print-weight);
+  font-size: var(--vs-size-price);
+  letter-spacing: var(--vs-track-price);
+  color: var(--vs-ink);
+}
+
+/* Tinten-Linie: eigenes Element, keine Border am Inhalt */
+.vs-ink-line {
+  display: block;
+  height: 0;
+  border: 0;
+  border-bottom: var(--vs-line-width) solid var(--vs-line);
+  filter: url(#inkLineT);
+  pointer-events: none;
+}
+/* Tinten-Kasten: als absolutes Kind in ein position:relative-Element legen */
+.vs-ink-box {
+  position: absolute;
+  inset: 0;
+  border: var(--vs-line-width) solid var(--vs-line);
+  filter: url(#inkLineT);
+  pointer-events: none;
+}
+
+/* Haupt-Button */
+.vs-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--vs-button-height);
+  border: 0;
+  background: var(--vs-ink);
+  color: var(--vs-paper);
+  font-family: var(--vs-font-type);
+  font-size: var(--vs-size-button);
+  letter-spacing: var(--vs-track-button);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vs-button--fixed {
+  position: absolute;
+  left: var(--vs-margin);
+  right: var(--vs-margin);
+  bottom: var(--vs-button-bottom);
+  width: auto;
+}
+
+/* Kleiner Knopf (kopieren / ändern) – sichtbar klein, Touchfläche 44 px */
+.vs-small-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--vs-small-button-height);
+  padding: 0 10px;
+  border: var(--vs-line-button-width) solid var(--vs-line-button);
+  background: linear-gradient(var(--vs-tint-button), var(--vs-tint-button)), var(--vs-paper);
+  color: var(--vs-ink);
+  font-family: var(--vs-font-type);
+  font-size: var(--vs-size-hint);
+  letter-spacing: var(--vs-track-small-button);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vs-small-button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  min-height: var(--vs-touch-min);
+  height: 100%;
+  transform: translateY(-50%);
+}
+
+/* Stempel */
+.vs-stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: var(--vs-stamp-border) solid var(--vs-stamp);
+  border-radius: var(--vs-stamp-radius);
+  color: var(--vs-stamp);
+  font-family: var(--vs-font-type);
+  font-size: var(--vs-size-stamp);
+  letter-spacing: var(--vs-track-stamp);
+  text-transform: uppercase;
+  transform: rotate(var(--vs-stamp-rotate));
+  filter: url(#inkStamp);
+}
+
+/* Bleistift-Notiz – nie in Großbuchstaben */
+.vs-note {
+  display: inline-block;
+  font-family: var(--vs-font-hand);
+  font-size: var(--vs-size-note);
+  color: var(--vs-pencil);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  transform: rotate(var(--vs-note-rotate));
+  filter: url(#pencilK);
+}
+.vs-note--big { font-size: var(--vs-size-note-big); }
+
+/* Fokus sichtbar */
+.vs-button:focus-visible,
+.vs-small-button:focus-visible {
+  outline: 2px solid var(--vs-ink);
+  outline-offset: 3px;
+}

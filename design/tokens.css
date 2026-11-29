@@ -1,0 +1,74 @@
+/* tokens.css – alle Design-Werte von Vinted Studio (Quelle: DESIGN.md, SchriftKit.dc.html).
+   Neue Werte bitte nicht erfinden, sondern hier ergänzen, nachdem sie abgestimmt sind.
+   Präfix --vs-, damit nichts mit den alten Variablen in index.html kollidiert. */
+
+:root {
+  /* Schriften */
+  --vs-font-type: 'Special Elite', 'Courier Prime', monospace;      /* Schreibmaschine */
+  --vs-font-print: 'Archivo Narrow', 'Arial Narrow', sans-serif;    /* Druck-Akzent */
+  --vs-font-print-weight: 500;
+  --vs-font-hand: 'Homemade Apple', cursive;                        /* Bleistift */
+
+  /* Größen */
+  --vs-size-title: 34px;          /* Seitentitel 30–36 px */
+  --vs-size-label: 11px;          /* Label, GROSS */
+  --vs-size-text: 14px;           /* Text 13–14 px */
+  --vs-size-text-small: 13px;
+  --vs-size-hint: 11px;           /* Hinweis */
+  --vs-size-button: 13px;         /* Button, GROSS */
+  --vs-size-header: 12px;         /* Kopfzeile */
+  --vs-size-price: 40px;          /* Preis 26–46 px */
+  --vs-size-note: 16px;           /* Bleistift-Notiz 16–18 px */
+  --vs-size-note-big: 32px;       /* Bleistift groß 30–40 px */
+  --vs-size-stamp: 22px;          /* Stempel 13–26 px */
+  --vs-size-min: 11px;            /* nie kleiner */
+
+  /* Zeichenabstand */
+  --vs-track-label: 0.08em;
+  --vs-track-button: 0.12em;
+  --vs-track-small-button: 0.06em;
+  --vs-track-stamp: 0.1em;
+  --vs-track-price: -0.02em;
+
+  /* Farben */
+  --vs-ink: #1E1D1B;              /* Farbband-Schwarz: Text, Haupt-Button */
+  --vs-pencil: #3E3C39;           /* Bleistift-Graphit */
+  --vs-stamp: #B3241B;            /* Stempelrot – nur Stempel */
+  --vs-grey-1: #45413D;           /* Nebentext */
+  --vs-grey-2: #2F2C29;           /* Nebentext dunkel */
+  --vs-line: rgba(47, 44, 41, 0.85);          /* Tinten-Linie */
+  --vs-line-button: rgba(47, 44, 41, 0.75);   /* Rahmen kleiner Knopf */
+  --vs-tint-button: rgba(47, 44, 41, 0.08);   /* 8 % Grau-Tönung kleiner Knopf */
+
+  /* Seiten-Materialien */
+  --vs-paper: #EFEADF;            /* Creme */
+  --vs-paper-2: #ECE8E0;          /* Creme 2 */
+  --vs-desk: #8E8D8A;             /* Mappen-Tisch */
+  --vs-olive: #ABA56F;            /* Ausweis-Oliv */
+  --vs-lookbook: #E6E5E1;         /* Lookbook-Wand */
+  --vs-kraft: #C3AC86;            /* Packpapier */
+  --vs-collage: #E8E8E6;          /* Collagen-Wand */
+
+  /* Linien */
+  --vs-line-width: 0.5px;
+  --vs-line-button-width: 0.75px;
+  --vs-stamp-border: 2.5px;       /* 2–3 px */
+  --vs-stamp-radius: 6px;
+  --vs-stamp-rotate: -8deg;
+  --vs-note-rotate: -2deg;        /* −1 bis −3° */
+
+  /* Layout */
+  --vs-margin: 22px;              /* Rand links/rechts */
+  --vs-button-height: 54px;       /* Haupt-Button */
+  --vs-button-bottom: 30px;       /* Abstand Haupt-Button zum unteren Rand */
+  --vs-small-button-height: 32px; /* sichtbare Höhe kleiner Knopf */
+  --vs-touch-min: 44px;           /* Mindest-Touchfläche */
+
+  /* Texturen */
+  --vs-paper-texture: url("assets/papier-textur.png");
+
+  /* Bewegung */
+  --vs-ease: cubic-bezier(.3, .7, .2, 1);
+  --vs-dur-short: 0.45s;
+  --vs-dur-long: 0.95s;
+}
