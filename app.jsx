@@ -1621,4 +1621,248 @@ function App() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+/* ======================================================================
+ * Neuer Ablauf (T02): Seiten-Wechsel & Übergänge, ohne Router-Bibliothek.
+ * Aufruf mit ?neu (z. B. index.html?neu). Die alte App bleibt Standard,
+ * bis die neuen Seiten (T03–T15) fertig sind. Seiten sind noch Platzhalter.
+ * ==================================================================== */
+
+// Zeiten kommen aus tokens.css (z. B. "0.55s" → 550)
+function cssMs(name) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseFloat(v) || 0;
+  return v.endsWith("ms") ? n : n * 1000;
+}
+function cssPx(name) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0; }
+const wenigBewegung = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const blattDauer = () => cssMs(wenigBewegung() ? "--vs-dur-short" : "--vs-dur-page");
+
+// Speicherort der Schlüssel legt T04 fest – bis dahin nur dieser eine Prüfpunkt.
+function hatSchluessel() { try { return !!localStorage.getItem("vs:schluessel:gemini"); } catch (e) { return false; } }
+
+const SEITEN = {
+  "erster-start": { nr: "1", titel: "Projektmappe", bg: "--vs-desk" },
+  einrichtung: { nr: "0", titel: "Einrichtung", bg: "--vs-paper", zurueck: "Mappe" },
+  start: { nr: "2", titel: "Startseite", bg: "--vs-paper" },
+  art: { nr: "3a", titel: "Art wählen", bg: "--vs-paper", zurueck: "Start" },
+  kamera: { nr: "3", titel: "Kamera", bg: "--vs-paper", zurueck: "Abbrechen", zurueckBis: "start" },
+  fotos: { nr: "4", titel: "Fotos ordnen", bg: "--vs-olive", zurueck: "Kamera" },
+  editor: { nr: "5", titel: "Foto-Editor", bg: "--vs-lookbook", zurueck: "Fotos" },
+  analyse: { nr: "6", titel: "Prüfbericht", bg: "--vs-paper", zurueck: "Fotos" },
+  inserat: { nr: "7", titel: "Inserat", bg: "--vs-paper", zurueck: "Prüfbericht" },
+  vinted: { nr: "8", titel: "Vinted-Modus", bg: "--vs-kraft", zurueck: "Inserat" },
+  entwuerfe: { nr: "9", titel: "Entwürfe", bg: "--vs-collage", zurueck: "Start" },
+  einstellungen: { nr: "10", titel: "Einstellungen", bg: "--vs-desk", zurueck: "Start" },
+};
+
+// Stapel der offenen Blätter + laufende Animation
+function useBlattNavigation(anfang) {
+  const [stapel, setStapel] = useState([anfang]);
+  const [anim, setAnim] = useState(null); // { typ: "vor" | "zurueck", oben, unten }
+  const ref = useRef(stapel); ref.current = stapel;
+  const busy = useRef(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const starte = (typ, oben, unten, neu) => {
+    busy.current = true;
+    setStapel(neu);
+    setAnim({ typ, oben, unten });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { setAnim(null); busy.current = false; }, blattDauer());
+  };
+  // vorwärts: neues Blatt schiebt sich von rechts drüber. wurzel = Stapel neu beginnen
+  const go = (id, { wurzel = false } = {}) => {
+    const s = ref.current, alt = s[s.length - 1];
+    if (busy.current || alt === id) return;
+    starte("vor", id, alt, wurzel ? [id] : [...s, id]);
+  };
+  // zurück: oberes Blatt zieht nach rechts weg. bis = bis zu dieser Seite zurück
+  const back = (bis) => {
+    const s = ref.current;
+    const i = bis ? s.lastIndexOf(bis) : s.length - 2;
+    if (busy.current || i < 0 || i >= s.length - 1) return;
+    starte("zurueck", s[s.length - 1], s[i], s.slice(0, i + 1));
+  };
+  // Wechsel ohne Schiebe-Animation (Foto-Zoom übernimmt den Übergang)
+  const tausch = (neu) => { setStapel(neu); setAnim(null); };
+  return { stapel, oben: stapel[stapel.length - 1], anim, go, back, tausch, busy, ref };
+}
+
+// Zielgröße des Fotos im Editor (Hochformat 3:4, unter Kopf und Titel, über dem Haupt-Button)
+function editorFotoRect() {
+  const W = window.innerWidth, H = window.innerHeight, rand = cssPx("--vs-margin");
+  const top = 80;
+  const maxH = H - top - cssPx("--vs-button-height") - cssPx("--vs-button-bottom") * 2;
+  const h = Math.max(0, Math.min((W - 2 * rand) * 4 / 3, maxH));
+  const w = h * 3 / 4;
+  return { top, left: (W - w) / 2, width: w, height: h };
+}
+
+const PLATZHALTER_FOTOS = ["01", "02", "03"];
+
+// Platzhalter-Foto: Packpapier mit Nummer (echte Fotos ab T08/T09)
+function FotoFlaeche({ nr, style, className = "" }) {
+  return (
+    <div className={className} style={{ background: "var(--vs-kraft)", display: "grid", placeItems: "center", ...style }}>
+      <span className="vs-label">Foto {nr}</span>
+    </div>
+  );
+}
+
+function Blatt({ id, klasse, nav, children, istOben }) {
+  const s = SEITEN[id];
+  const titel = useRef(null);
+  useEffect(() => { if (istOben && titel.current) titel.current.focus({ preventScroll: true }); }, [istOben]);
+  return (
+    <section className={`vs-page vs-sheet ${klasse || ""}`} style={{ background: `var(${s.bg})` }}
+      aria-label={s.titel} aria-hidden={istOben ? undefined : true} inert={istOben ? undefined : ""}>
+      <header className="vs-kopf">
+        {s.zurueck
+          ? <button type="button" className="vs-back" onClick={() => nav.zurueck(id)}>← {s.zurueck}</button>
+          : <span />}
+        <span className="vs-hint">Seite {s.nr}</span>
+      </header>
+      <h1 ref={titel} tabIndex={-1} className="vs-title" style={{ outline: "none" }}>{s.titel}</h1>
+      {children}
+    </section>
+  );
+}
+
+function Hinweis() {
+  return <p className="vs-hint">Platzhalter – der Inhalt kommt mit dem passenden Ticket.</p>;
+}
+
+function SeitenInhalt({ id, nav, zoomIndex }) {
+  const weiter = (label, fn) => <button type="button" className="vs-button vs-button--fixed" onClick={fn}>{label}</button>;
+  switch (id) {
+    case "erster-start":
+      return <><Hinweis />{weiter("Mappe öffnen →", () => nav.go(hatSchluessel() ? "start" : "einrichtung", { wurzel: hatSchluessel() }))}</>;
+    case "einrichtung":
+      return <>
+        <Hinweis />
+        <p><button type="button" className="vs-small-button" onClick={() => nav.go("start", { wurzel: true })}>Später einrichten</button></p>
+        {weiter("Speichern & los →", () => nav.go("start", { wurzel: true }))}
+      </>;
+    case "start":
+      return <>
+        <Hinweis />
+        <p style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button type="button" className="vs-small-button" onClick={() => nav.go("entwuerfe")}>Entwürfe →</button>
+          <button type="button" className="vs-small-button" onClick={() => nav.go("einstellungen")}>Einstellungen →</button>
+        </p>
+        {weiter("Neues Inserat →", () => nav.go("art"))}
+      </>;
+    case "art": return <><Hinweis />{weiter("Weiter zur Kamera →", () => nav.go("kamera"))}</>;
+    case "kamera": return <><Hinweis />{weiter("Fotos ordnen →", () => nav.go("fotos"))}</>;
+    case "fotos":
+      return <>
+        <p className="vs-hint">Tipp auf ein Foto, um es im Editor zu öffnen.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "14px", marginTop: "16px" }}>
+          {PLATZHALTER_FOTOS.map((nr, i) => (
+            <button key={nr} type="button" aria-label={`Foto ${nr} bearbeiten`}
+              onClick={(e) => nav.oeffneFoto(i, e.currentTarget.firstChild)}
+              style={{ padding: "4px", border: 0, background: "var(--vs-paper)", cursor: "pointer", visibility: zoomIndex === i ? "hidden" : "visible" }}>
+              <FotoFlaeche nr={nr} style={{ aspectRatio: "3 / 4" }} />
+            </button>
+          ))}
+        </div>
+        {weiter("Weiter zur KI-Analyse →", () => nav.go("analyse"))}
+      </>;
+    case "editor": {
+      const r = editorFotoRect();
+      return <>
+        <FotoFlaeche nr={PLATZHALTER_FOTOS[nav.fotoIndex] || "01"} style={{ position: "absolute", ...r, boxShadow: "var(--vs-zoom-shadow)" }} />
+        {weiter("Fertig →", () => nav.zurueck("editor"))}
+      </>;
+    }
+    case "analyse": return <><Hinweis />{weiter("Weiter zum Inserat →", () => nav.go("inserat"))}</>;
+    case "inserat": return <><Hinweis />{weiter("Weiter zu Vinted →", () => nav.go("vinted"))}</>;
+    case "vinted": return <><Hinweis />{weiter("Fertig – zur Startseite →", () => nav.go("start", { wurzel: true }))}</>;
+    default: return <Hinweis />;
+  }
+}
+
+function NeuApp() {
+  const nav = useBlattNavigation("erster-start");
+  const [zoom, setZoom] = useState(null); // { i, von, gross }
+  const [fotoIndex, setFotoIndex] = useState(0);
+  const zoomTimer = useRef(null);
+  const zoomBusy = useRef(false);
+  useEffect(() => () => clearTimeout(zoomTimer.current), []);
+  // bei Größenänderung (z. B. iPhone drehen) Foto-Maße neu berechnen
+  const [, setGroesse] = useState(0);
+  useEffect(() => {
+    const f = () => setGroesse((x) => x + 1);
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
+  const naechsterFrame = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+
+  // Foto antippen → Foto wächst vom Vorschaubild auf Editor-Größe
+  const oeffneFoto = (i, el) => {
+    if (nav.busy.current || zoomBusy.current) return;
+    setFotoIndex(i);
+    if (wenigBewegung() || !el) { nav.go("editor"); return; }
+    const r = el.getBoundingClientRect();
+    zoomBusy.current = true;
+    setZoom({ i, von: { top: r.top, left: r.left, width: r.width, height: r.height }, gross: false });
+    naechsterFrame(() => setZoom((z) => z && { ...z, gross: true }));
+    zoomTimer.current = setTimeout(() => {
+      nav.tausch([...nav.ref.current, "editor"]);
+      setZoom(null);
+      zoomBusy.current = false;
+    }, cssMs("--vs-dur-short"));
+  };
+  // zurück aus dem Editor → Foto schrumpft auf sein Vorschaubild
+  const schliesseFoto = () => {
+    if (nav.busy.current || zoomBusy.current) return;
+    if (wenigBewegung()) { nav.back(); return; }
+    zoomBusy.current = true;
+    nav.tausch(nav.ref.current.slice(0, -1));
+    setZoom({ i: fotoIndex, von: null, gross: true });
+    naechsterFrame(() => {
+      const el = document.querySelectorAll('[aria-label$="bearbeiten"]')[fotoIndex];
+      const r = el && el.firstChild ? el.firstChild.getBoundingClientRect() : null;
+      setZoom((z) => z && { ...z, von: r && { top: r.top, left: r.left, width: r.width, height: r.height }, gross: false });
+    });
+    zoomTimer.current = setTimeout(() => { setZoom(null); zoomBusy.current = false; }, cssMs("--vs-dur-short") + 50);
+  };
+
+  const api = {
+    go: nav.go,
+    oeffneFoto,
+    fotoIndex,
+    zurueck: (id) => {
+      if (id === "editor") return schliesseFoto();
+      nav.back(SEITEN[id].zurueckBis);
+    },
+  };
+
+  const { anim, oben } = nav;
+  const blaetter = anim
+    ? (anim.typ === "vor"
+        ? [[anim.unten, "vs-sheet--under", false], [anim.oben, "vs-sheet--in", true]]
+        : [[anim.unten, "vs-sheet--return", true], [anim.oben, "vs-sheet--out", false]])
+    : [[oben, "", true]];
+
+  const ziel = zoom && zoom.gross ? editorFotoRect() : zoom && zoom.von;
+  return (
+    <div className={`vs-stage ${anim || zoom ? "vs-stage--busy" : ""}`}>
+      {blaetter.map(([id, klasse, istOben]) => (
+        <Blatt key={id} id={id} klasse={klasse} nav={api} istOben={istOben && !anim}>
+          <SeitenInhalt id={id} nav={api} zoomIndex={zoom ? zoom.i : -1} />
+        </Blatt>
+      ))}
+      {zoom && <>
+        <div aria-hidden="true" className={`vs-zoom-dim ${zoom.gross ? "vs-zoom-dim--on" : ""}`} />
+        {ziel && <FotoFlaeche nr={PLATZHALTER_FOTOS[zoom.i]} style={ziel}
+          className={`vs-zoom-photo ${zoom.gross ? "vs-zoom-photo--big" : ""}`} />}
+      </>}
+    </div>
+  );
+}
+
+// ?neu → neuer Ablauf (T02), sonst die bisherige App
+const NEUER_ABLAUF = new URLSearchParams(location.search).has("neu");
+ReactDOM.createRoot(document.getElementById("root")).render(NEUER_ABLAUF ? <NeuApp /> : <App />);

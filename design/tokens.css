@@ -71,4 +71,10 @@
   --vs-ease: cubic-bezier(.3, .7, .2, 1);
   --vs-dur-short: 0.45s;
   --vs-dur-long: 0.95s;
+  --vs-dur-page: 0.55s;                         /* Blattwechsel (MusterUebergaenge) */
+  --vs-under-shift: -40px;                      /* altes Blatt rückt leicht zurück … */
+  --vs-under-scale: 0.97;
+  --vs-under-dim: 0.85;                         /* … und wird dunkler */
+  --vs-sheet-shadow: -10px 0 24px rgba(0, 0, 0, 0.28);
+  --vs-zoom-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
 }

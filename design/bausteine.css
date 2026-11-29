@@ -164,3 +164,95 @@
   outline: 2px solid var(--vs-ink);
   outline-offset: 3px;
 }
+
+/* ===== Übergänge (T02) – Referenz: design/seiten/MusterUebergaenge.dc.html ===== */
+.vs-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--vs-desk);
+}
+.vs-stage--busy { pointer-events: none; }
+
+/* Ein Blatt = eine Seite */
+.vs-sheet {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+  animation-duration: var(--vs-dur-page);
+  animation-timing-function: var(--vs-ease);
+  animation-fill-mode: both;
+}
+.vs-sheet--in     { animation-name: vs-sheet-in;     box-shadow: var(--vs-sheet-shadow); }
+.vs-sheet--out    { animation-name: vs-sheet-out;    box-shadow: var(--vs-sheet-shadow); }
+.vs-sheet--under  { animation-name: vs-sheet-under;  transform-origin: center; }
+.vs-sheet--return { animation-name: vs-sheet-return; transform-origin: center; }
+
+@keyframes vs-sheet-in  { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes vs-sheet-out { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes vs-sheet-under {
+  from { transform: none; filter: none; }
+  to   { transform: translateX(var(--vs-under-shift)) scale(var(--vs-under-scale)); filter: brightness(var(--vs-under-dim)); }
+}
+@keyframes vs-sheet-return {
+  from { transform: translateX(var(--vs-under-shift)) scale(var(--vs-under-scale)); filter: brightness(var(--vs-under-dim)); }
+  to   { transform: none; filter: none; }
+}
+
+/* Foto wächst vom Vorschaubild auf Editor-Größe */
+.vs-zoom-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--vs-lookbook);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--vs-dur-short) var(--vs-ease);
+}
+.vs-zoom-dim--on { opacity: 1; }
+.vs-zoom-photo {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+  box-shadow: none;
+  transition: top var(--vs-dur-short) var(--vs-ease), left var(--vs-dur-short) var(--vs-ease),
+              width var(--vs-dur-short) var(--vs-ease), height var(--vs-dur-short) var(--vs-ease),
+              box-shadow var(--vs-dur-short) var(--vs-ease);
+}
+.vs-zoom-photo--big { box-shadow: var(--vs-zoom-shadow); }
+
+/* Weniger Bewegung: nur Überblenden. !important + Klasse schlägt die globale Regel in index.html. */
+@media (prefers-reduced-motion: reduce) {
+  .vs-stage .vs-sheet--in,
+  .vs-stage .vs-sheet--return { animation: vs-fade-in var(--vs-dur-short) ease both !important; box-shadow: none; }
+  .vs-stage .vs-sheet--out,
+  .vs-stage .vs-sheet--under  { animation: vs-fade-out var(--vs-dur-short) ease both !important; box-shadow: none; }
+}
+@keyframes vs-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vs-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Kopfzeile: links „← Ziel“, rechts Info */
+.vs-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--vs-touch-min);
+  font-family: var(--vs-font-type);
+  font-size: var(--vs-size-header);
+  color: var(--vs-ink);
+}
+.vs-back {
+  min-height: var(--vs-touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  filter: url(#typeInk);
+}
+.vs-back:focus-visible { outline: 2px solid var(--vs-ink); outline-offset: 2px; }
