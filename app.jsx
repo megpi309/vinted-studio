@@ -408,37 +408,106 @@ function applyAdjust(canvas, v) {
   return canvas;
 }
 
-/* ---------------- Verbindung zum eigenen Worker (Gemini + remove.bg) ---------------- */
-function getSettings() {
-  let s = {}; try { s = JSON.parse(localStorage.getItem("vsp:settings") || "{}"); } catch (e) {}
-  return { workerUrl: String(s.workerUrl || window.VSP_CONFIG?.workerUrl || "").trim().replace(/\/+$/, ""), code: String(s.code || "").trim() };
+/* ---------------- Direkte Verbindung: Gemini + remove.bg mit eigenen Schlüsseln ----------------
+ * Schlüssel liegen nur in diesem Gerät (localStorage). Sie gehen ausschließlich im Header an
+ * Google bzw. remove.bg – nie in URLs, nie in Logs. */
+const SCHLUESSEL_KEYS = { gemini: "vs:schluessel:gemini", removebg: "vs:schluessel:removebg" };
+function getSchluessel() {
+  const lies = (k) => { try { return String(localStorage.getItem(k) || "").trim(); } catch (e) { return ""; } };
+  return { gemini: lies(SCHLUESSEL_KEYS.gemini), removebg: lies(SCHLUESSEL_KEYS.removebg) };
 }
-function saveSettings(s) { try { localStorage.setItem("vsp:settings", JSON.stringify(s)); } catch (e) {} }
+function saveSchluessel(s) {
+  for (const [name, k] of Object.entries(SCHLUESSEL_KEYS)) {
+    try { const v = String(s?.[name] || "").trim(); v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {}
+  }
+}
+// Alte Worker-Einstellungen (Adresse + Zugangscode) aus dem Gerät entfernen
+try { localStorage.removeItem("vsp:settings"); } catch (e) {}
+
 const fail = (code, message) => Object.assign(new Error(message || code), { code });
 function blobToB64(b) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 }
-async function callWorker(path, payload, signal) {
-  const { workerUrl, code } = getSettings();
-  if (!workerUrl) throw fail("no_worker");
-  let r;
-  try { r = await fetch(workerUrl + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Access-Code": code }, body: JSON.stringify(payload), signal }); }
-  catch (e) { if (e?.name === "AbortError") throw fail("cancelled"); throw fail("network", e?.message); }
-  if (!r.ok) { let d = {}; try { d = await r.json(); } catch (e) {} throw fail(d?.error?.code || `http_${r.status}`, d?.error?.message); }
-  return r;
+async function sicherFetch(url, init) {
+  try { return await fetch(url, init); }
+  catch (e) {
+    if (e?.name === "AbortError") throw fail(init?.signal?.reason?.code === "timeout" ? "timeout" : "cancelled");
+    throw fail("network");
+  }
 }
+// Erstes verfügbares Modell gewinnt (wie bisher im Worker). "-latest" zeigt auf das aktuelle kostenlose Modell.
+const GEMINI_MODELLE = {
+  default: ["gemini-flash-latest", "gemini-2.5-flash"],
+  quick: ["gemini-flash-lite-latest", "gemini-2.5-flash-lite"],
+};
 const AI = {
-  configured: () => !!getSettings().workerUrl,
+  configured: () => !!getSchluessel().gemini,
+  cutoutConfigured: () => !!getSchluessel().removebg,
   async sample(prompt, opts = {}) {
-    const images = await Promise.all((opts.images || []).map(async (b) => ({ mime: b.type || "image/jpeg", data: await blobToB64(b) })));
-    const r = await callWorker("/analyze", { prompt, images, tier: opts.modelTier || "default" }, opts.signal);
-    return r.json();
+    const key = getSchluessel().gemini;
+    if (!key) throw fail("no_key");
+    const parts = await Promise.all((opts.images || []).slice(0, 10).map(async (b) => ({ inline_data: { mime_type: b.type || "image/jpeg", data: await blobToB64(b) } })));
+    parts.push({ text: String(prompt || "") });
+    const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
+    let last = "";
+    for (const model of GEMINI_MODELLE[opts.modelTier === "quick" ? "quick" : "default"]) {
+      const r = await sicherFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body, signal: opts.signal,
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+        return { text, model };
+      }
+      last = data?.error?.message || "";
+      if (r.status === 404) continue; // Modell gibt es nicht (mehr) → nächstes
+      if (r.status === 429) throw fail("rate_limited");
+      if (r.status === 403 || (r.status === 400 && /api key/i.test(last))) throw fail("bad_key");
+      throw fail("gemini_error", last);
+    }
+    throw fail("model_not_found", last);
   },
   async removeBg(blob, signal) {
-    const r = await callWorker("/removebg", { image: await blobToB64(blob) }, signal);
+    const key = getSchluessel().removebg;
+    if (!key) throw fail("no_removebg_key");
+    const form = new FormData();
+    form.append("image_file", blob, "foto.jpg");
+    form.append("size", "preview"); // kostenlos
+    form.append("type", "auto");
+    form.append("format", "png");
+    form.append("channels", "alpha");
+    const r = await sicherFetch("https://api.remove.bg/v1.0/removebg", { method: "POST", headers: { "X-Api-Key": key }, body: form, signal });
+    if (!r.ok) {
+      if (r.status === 402) throw fail("removebg_quota");
+      if (r.status === 429) throw fail("rate_limited");
+      if (r.status === 403 || r.status === 401) throw fail("removebg_key");
+      throw fail("removebg_failed");
+    }
     return r.blob();
   },
 };
+// Detail-Analyse: höchstens 45 s, danach automatisch die schnelle Variante
+const DETAIL_ZEITLIMIT_MS = 45000;
+async function askJSONMitFallback(sample, prompt, opts) {
+  const zeitlimit = new AbortController();
+  const timer = setTimeout(() => zeitlimit.abort({ code: "timeout" }), DETAIL_ZEITLIMIT_MS);
+  const weiter = () => zeitlimit.abort({ code: "cancelled" });
+  opts.signal?.addEventListener("abort", weiter);
+  try {
+    return await askJSON(sample, prompt, { ...opts, signal: zeitlimit.signal, modelTier: "default" });
+  } catch (e) {
+    if (opts.signal?.aborted) throw fail("cancelled");
+    if (["bad_key", "no_key"].includes(e?.code)) throw e;
+    try { return await askJSON(sample, prompt, { ...opts, modelTier: "quick" }); }
+    catch (e2) {
+      if (opts.signal?.aborted || e2?.code === "cancelled") throw fail("cancelled");
+      throw fail(e2?.code === "rate_limited" || e?.code === "rate_limited" ? "rate_limited" : "analysis_failed");
+    }
+  } finally {
+    clearTimeout(timer);
+    opts.signal?.removeEventListener("abort", weiter);
+  }
+}
 async function maskFromRemoveBg(base, pngBlob) {
   const url = URL.createObjectURL(pngBlob);
   try {
@@ -466,7 +535,7 @@ async function renderPhoto(ph, ai, onStatus, signal) {
   const bsig = JSON.stringify(ph.adj || null);
   if (!e.base || e.bsig !== bsig) { e.base = drawScaled(img, 1200); applyAdjust(e.base, ph.adj); e.bsig = bsig; e.asig = null; }
   if (!e.rb) {
-    if (!ai?.removeBg) throw fail("no_worker");
+    if (!ai?.removeBg) throw fail("no_removebg_key");
     onStatus?.("remove.bg stellt frei …");
     const src = drawScaled(img, 1200);
     const blob = await dataURLToBlob(src.toDataURL("image/jpeg", 0.92));
@@ -513,20 +582,23 @@ const aiError = (e) => ({
   rate_limited: "Das kostenlose Limit ist gerade erreicht. Warte etwas und versuch es dann nochmal.",
   invalid_json: "Die KI-Antwort war unvollständig. Bitte nochmal versuchen.",
   cancelled: "Abgebrochen.",
-  no_worker: "Keine Verbindung eingerichtet. Tippe oben auf das Zahnrad und trage die Worker-Adresse ein.",
-  unauthorized: "Falscher Zugangscode. Bitte oben beim Zahnrad prüfen.",
-  network: "Keine Verbindung zum Worker. Prüfe die Adresse beim Zahnrad und deine Internetverbindung.",
-  bad_key: "Der Gemini-Schlüssel im Worker ist ungültig.",
-  config: "Im Worker fehlt ein API-Schlüssel. Siehe Anleitung, Schritt 5.",
+  no_key: "Kein Gemini-Schlüssel eingetragen. Tippe oben auf das Zahnrad und füge deinen Schlüssel ein.",
+  no_removebg_key: "Kein remove.bg-Schlüssel eingetragen. Tippe oben auf das Zahnrad und füge deinen Schlüssel ein.",
+  network: "Keine Internetverbindung. Prüfe dein Netz und versuch es nochmal.",
+  timeout: "Die KI hat zu lange gebraucht. Bitte nochmal versuchen.",
+  bad_key: "Dein Gemini-Schlüssel ist ungültig. Bitte beim Zahnrad prüfen.",
+  model_not_found: "Gerade ist kein passendes Gemini-Modell erreichbar. Bitte später nochmal versuchen.",
+  gemini_error: "Gemini hat einen Fehler gemeldet. Bitte nochmal versuchen.",
+  analysis_failed: "Die Analyse hat nicht geklappt – weder die genaue noch die schnelle Variante. Prüfe deine Verbindung und versuch es nochmal, oder fülle die Felder selbst aus.",
   removebg_quota: "Deine kostenlosen remove.bg-Freistellungen für diesen Monat sind aufgebraucht.",
-  removebg_key: "Der remove.bg-Schlüssel im Worker ist ungültig.",
+  removebg_key: "Dein remove.bg-Schlüssel ist ungültig. Bitte beim Zahnrad prüfen.",
   removebg_failed: "remove.bg konnte dieses Foto nicht freistellen.",
 }[e?.code] || `Das hat nicht geklappt (${e?.code || e?.message || "unbekannter Fehler"}${e?.message && e?.code ? ": " + e.message : ""}).`);
 
 function useCaps(version) {
   return useMemo(() => {
     const on = AI.configured();
-    return { ready: true, sample: on ? AI.sample : null, maxImages: on ? MAX_PHOTOS : 0, removeBg: on ? AI.removeBg : null };
+    return { ready: true, sample: on ? AI.sample : null, maxImages: on ? MAX_PHOTOS : 0, removeBg: AI.cutoutConfigured() ? AI.removeBg : null };
   }, [version]);
 }
 
@@ -796,7 +868,7 @@ function EditorModal({ photo, onClose, onChange, onApplyLookAll, onApplyAllCutou
         {tab === "cutout" && (
           <div className="mt-4">
             {!cutoutOn ? (
-              <p className="text-sm text-muted">Freistellen braucht die Verbindung zu deinem Worker. Trage sie oben beim Zahnrad ein.</p>
+              <p className="text-sm text-muted">Freistellen braucht deinen remove.bg-Schlüssel. Trage ihn oben beim Zahnrad ein.</p>
             ) : (
               <>
                 <Toggle on={!!photo.cutout} label="Hintergrund entfernen (remove.bg)" onClick={() => onChange({ cutout: !photo.cutout })} />
@@ -1186,7 +1258,7 @@ Antworte NUR mit JSON:
         let r1 = null;
         for (const tier of ["quick", "default"]) {
           try { r1 = await askJSON(caps.sample, sortPrompt(b.length), { images: imgs, signal: ctl.signal, modelTier: tier }); break; }
-          catch (e) { if (e?.code === "cancelled" || ctl.signal.aborted) return; if (["not_granted", "rate_limited", "images_unavailable"].includes(e?.code)) throw e; }
+          catch (e) { if (e?.code === "cancelled" || ctl.signal.aborted) return; if (["not_granted", "rate_limited", "images_unavailable", "bad_key", "no_key", "network"].includes(e?.code)) throw e; }
         }
         if (ctl.signal.aborted) return;
         if (!r1) continue;
@@ -1209,7 +1281,7 @@ Antworte NUR mit JSON:
       const chosen = all.slice().sort((x, y) => (prio[slotOf[x.id]] ?? 5) - (prio[slotOf[y.id]] ?? 5)).slice(0, per);
       setAi({ step: "details", msg: "Lese Etikett, Marke, Größe und Material …" });
       const big = await Promise.all(chosen.map(async (p) => dataURLToBlob(await shrink(p.original, slotOf[p.id] === "label" ? 1400 : 1100, false))));
-      const r = await askJSON(caps.sample, `Du bist Expertin für Second-Hand-Mode und Vinted-Inserate in Deutschland.
+      const r = await askJSONMitFallback(caps.sample, `Du bist Expertin für Second-Hand-Mode und Vinted-Inserate in Deutschland.
 Du bekommst ${chosen.length} Fotos EINES Artikels. Artikel laut erster Einschätzung: ${fieldsRef.current.itemType || patch.itemType || fieldsRef.current.category}.
 Lies Marke, Größe und Material vom Etikett, wenn es sichtbar ist. Erkenne, wenn möglich, Modell oder Serie (z. B. Air Force 1, 501, Detroit Jacket). Erfinde nichts: Was nicht erkennbar ist, bleibt "".
 Bei Schuhen: Größe als EU-Zahl (z. B. "42" oder "38,5").
@@ -1389,7 +1461,7 @@ priceEstimate = realistischer Vinted-Gebrauchtpreis in Euro als Zahl.`, { images
             <AlertTriangle size={18} className="shrink-0 mt-0.5" />
             <div className="text-sm">
               <div className="font-medium">KI nicht verbunden</div>
-              <div className="opacity-70 mt-0.5">Tippe oben auf das Zahnrad und trage die Worker-Adresse und deinen Zugangscode ein.</div>
+              <div className="opacity-70 mt-0.5">Tippe oben auf das Zahnrad und trage deinen Gemini-Schlüssel ein.</div>
             </div>
           </div>
         ) : photos.length > 0 && (
@@ -1574,8 +1646,8 @@ function App() {
   };
   const tabs = [["studio", "Studio"], ["drafts", "Entwürfe"]];
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [conn, setConn] = useState(getSettings);
-  useEffect(() => { if (!getSettings().workerUrl || !getSettings().code) setSettingsOpen(true); }, []);
+  const [conn, setConn] = useState(getSchluessel);
+  useEffect(() => { if (!getSchluessel().gemini) setSettingsOpen(true); }, []);
   return (
     <div className="min-h-full">
       <header className="sticky top-[env(safe-area-inset-top,0px)] z-30 bg-bg/80 backdrop-blur-xl">
@@ -1606,12 +1678,12 @@ function App() {
             <h3 className="font-display text-2xl tracking-tight">Einstellungen</h3>
             <button onClick={() => setSettingsOpen(false)} className="p-2 rounded-full hover:bg-soft" aria-label="Schließen"><X size={20} /></button>
           </div>
-          <p className="text-sm text-muted">Analyse und Freistellen laufen über deinen eigenen kostenlosen Worker. Die Daten bleiben auf diesem Gerät.</p>
+          <p className="text-sm text-muted">Analyse und Freistellen laufen direkt mit deinen eigenen kostenlosen Schlüsseln. Sie bleiben nur auf diesem Gerät.</p>
           <div className="mt-4 space-y-3">
-            <Field label="Worker-Adresse"><input className={inputCls} inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} value={conn.workerUrl} placeholder="https://vinted-studio.deinname.workers.dev" onChange={(e) => setConn({ ...conn, workerUrl: e.target.value.trim() })} /></Field>
-            <Field label="Zugangscode"><input className={inputCls} type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} value={conn.code} placeholder="vom Admin bekommen" onChange={(e) => setConn({ ...conn, code: e.target.value.trim() })} /></Field>
+            <Field label="Gemini-Schlüssel (KI)"><input className={inputCls} type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} value={conn.gemini} placeholder="aus Google AI Studio" onChange={(e) => setConn({ ...conn, gemini: e.target.value.trim() })} /></Field>
+            <Field label="remove.bg-Schlüssel (Freistellen)"><input className={inputCls} type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} value={conn.removebg} placeholder="von remove.bg" onChange={(e) => setConn({ ...conn, removebg: e.target.value.trim() })} /></Field>
           </div>
-          <Btn variant="dark" className="w-full mt-4" onClick={() => { saveSettings(conn); setCapsVersion((v) => v + 1); setSettingsOpen(false); toast("Gespeichert"); }}>Speichern</Btn>
+          <Btn variant="dark" className="w-full mt-4" onClick={() => { saveSchluessel(conn); setCapsVersion((v) => v + 1); setSettingsOpen(false); toast("Gespeichert"); }}>Speichern</Btn>
         </div>
       </Modal>
       <div aria-live="polite" className={`fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+64px)] z-[60] transition duration-300 ${toastMsg ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"}`}>
@@ -1637,8 +1709,7 @@ function cssPx(name) { return parseFloat(getComputedStyle(document.documentEleme
 const wenigBewegung = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const blattDauer = () => cssMs(wenigBewegung() ? "--vs-dur-short" : "--vs-dur-page");
 
-// Speicherort der Schlüssel legt T04 fest – bis dahin nur dieser eine Prüfpunkt.
-function hatSchluessel() { try { return !!localStorage.getItem("vs:schluessel:gemini"); } catch (e) { return false; } }
+const hatSchluessel = () => !!getSchluessel().gemini;
 
 const SEITEN = {
   "erster-start": { nr: "1", titel: "Projektmappe", bg: "--vs-desk" },

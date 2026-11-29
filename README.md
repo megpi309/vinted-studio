@@ -6,19 +6,20 @@ Private App für dich und deine Freunde: Fotos machen, Artikel automatisch erken
 - **GitHub Pages** stellt die App kostenlos ins Internet.
 - **Google Gemini** (kostenlos) erkennt Marke, Größe, Material und sortiert die Fotos.
 - **remove.bg** (50 kostenlose Bilder pro Monat) entfernt den Hintergrund.
-- **Cloudflare Worker** (kostenlos) versteckt deine Schlüssel, damit niemand sie kopieren kann.
+- **Eigene Schlüssel:** Jede Person trägt ihre eigenen kostenlosen Schlüssel in der App ein. Sie bleiben nur auf dem eigenen Gerät.
 
 ```
-index.html            Startseite der App (hier trägst du die Worker-Adresse ein)
+index.html            Startseite der App
 app.jsx               der komplette App-Code – hier bearbeitest du alles
 manifest.webmanifest  damit die App ein eigenes Icon auf dem Home-Bildschirm bekommt
 icons/                App-Icons
-worker/worker.js      Code für den Cloudflare Worker
+design/               Design-Vorlagen, Tokens und Bausteine
+tickets/              Aufgaben für den Umbau
 ```
 
 ---
 
-## Einrichtung (einmalig, ca. 20 Minuten)
+## Einrichtung (einmalig, ca. 10 Minuten)
 
 ### 1. Repo auf GitHub anlegen
 1. Erstelle ein Konto auf [github.com](https://github.com).
@@ -40,39 +41,19 @@ worker/worker.js      Code für den Cloudflare Worker
 1. Erstelle ein Konto auf [remove.bg](https://www.remove.bg).
 2. Öffne **Dashboard → API Keys → New API Key** und kopiere den Schlüssel.
 
-### 5. Cloudflare Worker anlegen (kostenlos)
-1. Erstelle ein Konto auf [dash.cloudflare.com](https://dash.cloudflare.com).
-2. Öffne **Workers & Pages → Create → Create Worker**, nenne ihn `vinted-studio` und klicke auf **Deploy**.
-3. Klicke auf **Edit code**, lösche den Beispielcode, füge den Inhalt von `worker/worker.js` ein und klicke auf **Deploy**.
-4. Öffne beim Worker **Settings → Variables and Secrets** und füge diese Einträge hinzu:
-
-| Name | Typ | Wert |
-|---|---|---|
-| `GEMINI_API_KEY` | Secret | dein Schlüssel aus Schritt 3 |
-| `REMOVEBG_API_KEY` | Secret | dein Schlüssel aus Schritt 4 |
-| `ACCESS_CODE` | Secret | ein Passwort, das du dir ausdenkst, z. B. `sommer-flohmarkt-24` |
-| `ALLOWED_ORIGINS` | Text | `https://DEINNAME.github.io` (ohne `/vinted-studio`) |
-
-5. Kopiere oben die Adresse deines Workers, z. B. `https://vinted-studio.deinname.workers.dev`.
-
-### 6. Worker-Adresse in die App eintragen
-1. Öffne im GitHub-Repo die Datei `index.html` und klicke auf den **Stift** (Bearbeiten).
-2. Suche die Zeile `workerUrl: ""` und trage deine Worker-Adresse zwischen die Anführungszeichen ein.
-3. Klicke auf **Commit changes**. Nach etwa einer Minute ist die Änderung live.
-
-### 7. Auf dem iPhone installieren
+### 5. Auf dem iPhone installieren
 1. Öffne **Safari** und gib deine App-Adresse ein: `https://DEINNAME.github.io/vinted-studio/`
-2. Trage beim Zahnrad den **Zugangscode** aus Schritt 5 ein.
+2. Trage beim Zahnrad deine **beiden Schlüssel** aus Schritt 3 und 4 ein.
 3. Tippe auf **Teilen → Zum Home-Bildschirm → Hinzufügen**.
 
-Fertig. Deinen Freunden schickst du einfach den Link und den Zugangscode.
+Fertig. Deinen Freunden schickst du einfach den Link. Jede Person holt sich ihre eigenen Schlüssel (Schritt 3 und 4).
 
 ---
 
 ## Grenzen der kostenlosen Version
 
-- **Gemini:** Es gibt Tageslimits, die sich alle teilen, die deinen Worker nutzen. Wenn das Limit erreicht ist, zeigt die App eine Meldung. Am nächsten Tag geht es weiter. Im kostenlosen Tarif darf Google eingesendete Inhalte zur Verbesserung seiner Dienste verwenden. Schick also keine privaten Fotos durch die Analyse.
-- **remove.bg:** 50 Freistellungen pro Monat für alle zusammen, in Vorschau-Auflösung. Die App verfeinert die Kanten danach selbst auf voller Auflösung. Jedes Foto wird nur einmal an remove.bg geschickt. Look, Hintergrund und Pinsel kannst du danach beliebig ändern, ohne dass es nochmal zählt.
+- **Gemini:** Es gibt Tageslimits pro Schlüssel. Wenn das Limit erreicht ist, zeigt die App eine Meldung. Am nächsten Tag geht es weiter. Im kostenlosen Tarif darf Google eingesendete Inhalte zur Verbesserung seiner Dienste verwenden. Schick also keine privaten Fotos durch die Analyse.
+- **remove.bg:** 50 Freistellungen pro Monat und Konto, in Vorschau-Auflösung. Die App verfeinert die Kanten danach selbst auf voller Auflösung. Jedes Foto wird nur einmal an remove.bg geschickt. Look, Hintergrund und Pinsel kannst du danach beliebig ändern, ohne dass es nochmal zählt.
 - **Entwürfe** werden nur auf dem jeweiligen Gerät gespeichert. Das Home-Bildschirm-Icon und Safari haben auf dem iPhone getrennte Speicher.
 
 ## Bearbeiten
@@ -85,8 +66,8 @@ Fertig. Deinen Freunden schickst du einfach den Link und den Zugangscode.
 
 | Meldung | Lösung |
 |---|---|
-| „Falscher Zugangscode“ | Den Code beim Zahnrad genau so eintragen wie bei `ACCESS_CODE` im Worker. |
-| „Keine Verbindung zum Worker“ | Worker-Adresse prüfen. Steht bei `ALLOWED_ORIGINS` deine GitHub-Adresse ohne `/` am Ende? |
-| „Im Worker fehlt ein API-Schlüssel“ | Schritt 5.4 prüfen, Namen müssen exakt stimmen. |
+| „Dein Gemini-Schlüssel ist ungültig“ | Schlüssel beim Zahnrad neu einfügen (Schritt 3). |
+| „Dein remove.bg-Schlüssel ist ungültig“ | Schlüssel beim Zahnrad neu einfügen (Schritt 4). |
+| „Die Analyse hat nicht geklappt“ | Internetverbindung prüfen und nochmal versuchen. |
 | „Kostenloses Limit erreicht“ | Später nochmal versuchen. |
 | Weiße Seite | Seite neu laden. Hilft das nicht: In `app.jsx` ist beim Bearbeiten ein Tippfehler passiert, letzte Änderung rückgängig machen. |
